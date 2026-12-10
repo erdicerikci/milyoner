@@ -16,16 +16,19 @@
     --text-main: #ffffff;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-  body { background: radial-gradient(circle at center, #0e1a4a 0%, #030510 100%); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+  body { background: radial-gradient(circle at center, #0e1a4a 0%, #030510 100%); color: var(--text-main); min-height: 100vh; overflow-x: hidden; transition: box-shadow 0.4s; }
+  body.flash-correct { box-shadow: inset 0 0 120px rgba(39, 174, 96, 0.75); }
+  body.flash-wrong { box-shadow: inset 0 0 120px rgba(192, 57, 43, 0.75); }
+  body.flash-lock { box-shadow: inset 0 0 90px rgba(230, 126, 34, 0.55); }
 
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: flex; align-items: center; justify-content: center; z-index: 9999; }
   .modal-box { background: #0d163f; border: 2px solid var(--border-gold); padding: 30px; border-radius: 16px; width: 90%; max-width: 480px; text-align: center; box-shadow: 0 0 40px rgba(212,175,55,0.3); }
   .modal-box h2 { color: var(--border-gold); margin-bottom: 15px; }
   .modal-box input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #3a4a8a; background: #060b24; color: #fff; margin-bottom: 15px; font-size: 15px; }
-  .btn { padding: 11px 18px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.15s; font-size: 14px; }
-  .btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  .btn { padding: 10px 15px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.15s; font-size: 13px; }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.12); }
   .btn:active { transform: scale(0.97); }
-  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
   .btn-gold { background: linear-gradient(135deg, #f1c40f, #b7950b); color: #000; }
   .btn-blue { background: #2980b9; color: #fff; }
   .btn-green { background: #27ae60; color: #fff; }
@@ -37,20 +40,21 @@
   #stageView { display: none; height: 100vh; grid-template-columns: 1fr 330px; padding: 20px; gap: 20px; }
   .stage-main { display: flex; flex-direction: column; justify-content: space-between; position: relative; }
   
-  .stage-header { display: flex; justify-content: space-between; align-items: center; background: rgba(11,19,54,0.85); border: 2px solid var(--border-blue); border-radius: 50px; padding: 12px 28px; }
+  .stage-header { display: flex; justify-content: space-between; align-items: center; background: rgba(11,19,54,0.88); border: 2px solid var(--border-blue); border-radius: 50px; padding: 12px 28px; }
   .contestant-badge { font-size: 20px; font-weight: 700; color: #f1c40f; }
   .contestant-badge span { color: #fff; font-weight: 400; font-size: 16px; margin-left: 8px; }
   
-  .timer-circle { width: 76px; height: 76px; border-radius: 50%; border: 4px solid var(--border-gold); background: #060b24; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; color: #fff; box-shadow: 0 0 20px rgba(212,175,55,0.4); }
-  .timer-circle.danger { border-color: #e74c3c; color: #e74c3c; animation: pulse 0.8s infinite; }
-  .timer-circle.unlimited { font-size: 24px; color: #2ecc71; border-color: #2ecc71; }
+  .timer-circle { width: 80px; height: 80px; border-radius: 50%; border: 4px solid var(--border-gold); background: #060b24; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900; color: #fff; box-shadow: 0 0 25px rgba(212,175,55,0.45); transition: 0.3s; }
+  .timer-circle.running { border-color: #3498db; box-shadow: 0 0 30px rgba(52,152,219,0.75); }
+  .timer-circle.danger { border-color: #e74c3c; color: #e74c3c; animation: pulse 0.7s infinite; box-shadow: 0 0 35px rgba(231,76,60,0.85); }
+  .timer-circle.unlimited { font-size: 26px; color: #2ecc71; border-color: #2ecc71; }
 
   .stage-center { flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; position: relative; }
   .center-emblem { width: 220px; height: 220px; border-radius: 50%; border: 4px solid var(--border-gold); background: radial-gradient(circle, #182b7a 0%, #060b24 75%); display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 50px rgba(46,91,255,0.45); }
   .center-emblem h1 { font-size: 22px; letter-spacing: 2px; color: var(--border-gold); text-transform: uppercase; }
   .center-emblem p { font-size: 12px; color: #aab7ff; margin-top: 6px; }
 
-  .stage-popup { position: absolute; background: linear-gradient(135deg, #101d59, #060b24); border: 3px solid var(--border-gold); padding: 28px 45px; border-radius: 20px; box-shadow: 0 0 60px rgba(0,0,0,0.9); z-index: 50; animation: popIn 0.3s ease; }
+  .stage-popup { position: absolute; background: linear-gradient(135deg, #101d59, #060b24); border: 3px solid var(--border-gold); padding: 28px 45px; border-radius: 20px; box-shadow: 0 0 60px rgba(0,0,0,0.92); z-index: 50; animation: popIn 0.3s ease; }
   .stage-popup h2 { font-size: 32px; color: #f1c40f; margin-bottom: 10px; }
   .stage-popup p { font-size: 22px; color: #fff; }
 
@@ -58,18 +62,18 @@
   .question-box { background: linear-gradient(180deg, #101e5c 0%, #080f33 100%); border: 2px solid var(--border-gold); border-radius: 40px; padding: 26px 40px; text-align: center; font-size: 26px; font-weight: 600; line-height: 1.4; box-shadow: 0 0 25px rgba(46,91,255,0.35); min-height: 105px; display: flex; align-items: center; justify-content: center; }
   
   .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
-  .option-box { background: linear-gradient(180deg, #0d194d 0%, #060c29 100%); border: 2px solid var(--border-blue); border-radius: 35px; padding: 18px 28px; font-size: 22px; display: flex; align-items: center; gap: 14px; transition: all 0.2s; min-height: 70px; }
+  .option-box { background: linear-gradient(180deg, #0d194d 0%, #060c29 100%); border: 2px solid var(--border-blue); border-radius: 35px; padding: 18px 28px; font-size: 22px; display: flex; align-items: center; gap: 14px; transition: all 0.25s; min-height: 70px; }
   .option-letter { color: var(--border-gold); font-weight: 900; font-size: 24px; }
-  .option-box.locked { background: linear-gradient(180deg, #e67e22, #b35c00); border-color: #fff; color: #fff; }
+  .option-box.locked { background: linear-gradient(180deg, #e67e22, #b35c00); border-color: #fff; color: #fff; transform: scale(1.02); box-shadow: 0 0 25px rgba(230,126,34,0.8); }
   .option-box.locked .option-letter { color: #fff; }
-  .option-box.correct { background: linear-gradient(180deg, #27ae60, #196f3d); border-color: #fff; animation: blinkGreen 0.5s 3; }
-  .option-box.wrong { background: linear-gradient(180deg, #c0392b, #78281f); border-color: #fff; }
-  .option-box.eliminated { opacity: 0.12; }
+  .option-box.correct { background: linear-gradient(180deg, #27ae60, #196f3d); border-color: #fff; animation: blinkGreen 0.45s 4; box-shadow: 0 0 30px rgba(39,174,96,0.9); }
+  .option-box.wrong { background: linear-gradient(180deg, #c0392b, #78281f); border-color: #fff; box-shadow: 0 0 30px rgba(192,57,43,0.9); }
+  .option-box.eliminated { opacity: 0.12; transform: scale(0.98); }
 
   .stage-sidebar { background: rgba(8,14,44,0.92); border: 2px solid var(--border-blue); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
   .jokers-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-  .joker-pill { border: 2px solid var(--border-gold); border-radius: 25px; padding: 10px 4px; text-align: center; font-weight: 800; font-size: 13px; background: #0f1c59; color: #f1c40f; position: relative; }
-  .joker-pill.used { opacity: 0.3; border-color: #555; color: #888; text-decoration: line-through; }
+  .joker-pill { border: 2px solid var(--border-gold); border-radius: 25px; padding: 10px 4px; text-align: center; font-weight: 800; font-size: 13px; background: #0f1c59; color: #f1c40f; transition: 0.3s; }
+  .joker-pill.used { opacity: 0.28; border-color: #555; color: #888; text-decoration: line-through; }
   .joker-pill.locked-joker { opacity: 0.25; border-style: dashed; }
 
   .ladder-list { display: flex; flex-direction: column-reverse; gap: 5px; flex: 1; justify-content: center; }
@@ -79,23 +83,25 @@
   .ladder-item.passed { color: #2ecc71; }
 
   /* ADMIN PANELİ */
-  #adminView { display: none; max-width: 1150px; margin: 0 auto; padding: 20px; }
+  #adminView { display: none; max-width: 1200px; margin: 0 auto; padding: 20px; }
   .admin-top { display: flex; justify-content: space-between; align-items: center; background: #0d163f; padding: 15px 22px; border-radius: 12px; border: 1px solid var(--border-gold); margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
-  .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .admin-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
   .card { background: #0d163f; border: 1px solid #2a3b85; border-radius: 12px; padding: 18px; }
-  .card h3 { color: var(--border-gold); margin-bottom: 12px; font-size: 16px; border-bottom: 1px solid #1f2d6b; padding-bottom: 8px; }
-  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-  select { width: 100%; padding: 10px; border-radius: 8px; background: #060b24; color: #fff; border: 1px solid #3d52a0; margin-bottom: 10px; font-size: 14px; }
+  .card h3 { color: var(--border-gold); margin-bottom: 12px; font-size: 15px; border-bottom: 1px solid #1f2d6b; padding-bottom: 8px; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+  select, input[type="number"] { padding: 9px 11px; border-radius: 8px; background: #060b24; color: #fff; border: 1px solid #3d52a0; font-size: 13px; }
+  select { width: 100%; margin-bottom: 10px; }
+  .row-2 { display: grid; grid-template-columns: 130px 1fr; gap: 8px; margin-bottom: 8px; }
   .admin-preview { background: #060b24; padding: 14px; border-radius: 10px; border: 1px solid #243475; margin-bottom: 12px; }
   .admin-opt { padding: 8px 12px; margin-top: 6px; border-radius: 6px; background: #111c52; display: flex; justify-content: space-between; align-items: center; }
-  .admin-opt.is-correct { border: 1px solid #2ecc71; background: rgba(46,204,113,0.15); }
-  .admin-opt.is-locked { border: 1px solid #e67e22; background: rgba(230,126,34,0.25); }
+  .admin-opt.is-correct { border: 1px solid #2ecc71; background: rgba(46,204,113,0.18); }
+  .admin-opt.is-locked { border: 1px solid #e67e22; background: rgba(230,126,34,0.28); }
   .sync-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #1e2a5e; color: #2ecc71; margin-left: 8px; }
   .sync-badge.busy { color: #f39c12; }
 
-  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
   @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  @keyframes blinkGreen { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.5); } }
+  @keyframes blinkGreen { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.6); } }
 
   @media (max-width: 900px) {
     #stageView { grid-template-columns: 1fr; height: auto; }
@@ -171,29 +177,48 @@
       <small id="admStatusText" style="color:#aaa;">Bağlanıyor...</small>
     </div>
     <div class="btn-group" style="margin:0;">
-      <button class="btn btn-dark" onclick="fetchFullData()">Tabloyu Yenile</button>
-      <button class="btn btn-dark" onclick="window.open(location.pathname, '_blank')">Sahne Ekranını Aç</button>
+      <button class="btn btn-dark" onclick="fetchState(true)">Listeleri Yenile</button>
+      <button class="btn btn-red" onclick="resetAllQuestions()">Tüm Soruları "Bekliyor" Yap</button>
+      <button class="btn btn-blue" onclick="window.open(location.pathname, '_blank')">Sahne Ekranını Aç</button>
     </div>
   </div>
 
   <div class="admin-grid">
+    <!-- Sol Kolon -->
     <div class="card">
-      <h3>1. Yarışmacı ve Soru Kontrolü</h3>
-      <select id="admContestantSelect"></select>
-      <div class="btn-group">
-        <button class="btn btn-gold" onclick="startContestant()">Seçili Yarışmacıyı Sahneye Al</button>
+      <h3>1. Yarışmacı Seçimi</h3>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <select id="admContestantSelect" style="margin:0;"></select>
+        <button class="btn btn-gold" style="white-space:nowrap;" onclick="startContestant()">Sahneye Al</button>
       </div>
 
-      <hr style="border-color:#1f2d6b; margin:14px 0;">
+      <h3>2. Basamak & Soru Seçimi (Manuel veya Rastgele)</h3>
+      <div class="row-2">
+        <select id="admLevelSelect" onchange="filterQuestionsByLevel()" style="margin:0;">
+          <option value="1">1. Basamak</option>
+          <option value="2">2. Basamak (Baraj)</option>
+          <option value="3">3. Basamak</option>
+          <option value="4">4. Basamak</option>
+          <option value="5">5. Basamak</option>
+          <option value="6">6. Basamak</option>
+          <option value="7">7. Basamak (Baraj)</option>
+          <option value="8">8. Basamak</option>
+          <option value="9">9. Basamak</option>
+          <option value="10">10. Basamak</option>
+          <option value="11">11. Basamak</option>
+          <option value="12">12. Basamak (Final)</option>
+        </select>
+        <select id="admQuestionSelect" style="margin:0;"></select>
+      </div>
 
       <div class="btn-group">
-        <button class="btn btn-blue" id="btnNextQ" onclick="loadNextQuestion()">1. Soruyu Getir</button>
+        <button class="btn btn-blue" onclick="sendSelectedQuestion()">Seçili Soruyu Sahneye Yansıt</button>
+        <button class="btn btn-dark" onclick="sendRandomQuestion()">Bu Basamaktan Rastgele Getir</button>
         <button class="btn btn-dark" onclick="sendAction('sikAc')">Tek Şık Aç (+1)</button>
-        <button class="btn btn-dark" onclick="sendAction('tumSiklariAc')">Tüm Şıkları Aç</button>
       </div>
 
       <div class="admin-preview" id="admQuestionPreview">
-        <div style="font-weight:700; margin-bottom:8px; color:#f1c40f;" id="admQTitle">Aktif Soru Yok</div>
+        <div style="font-weight:700; margin-bottom:6px; color:#f1c40f;" id="admQTitle">Aktif Soru Yok</div>
         <div id="admQBody" style="font-size:14px; margin-bottom:8px;"></div>
         <div id="admOptionsList"></div>
       </div>
@@ -204,8 +229,23 @@
       </div>
     </div>
 
+    <!-- Sağ Kolon -->
     <div class="card">
-      <h3>2. Joker Yönetimi</h3>
+      <h3>3. Manuel Kronometre Kontrolü</h3>
+      <div class="btn-group">
+        <input type="number" id="customSecondsInput" value="30" min="1" max="300" style="width:85px;" placeholder="Saniye">
+        <button class="btn btn-blue" onclick="setCustomTimer()">Süreyi Ayarla</button>
+        <button class="btn btn-green" onclick="sendAction('sureKontrol', {durum:'calisiyor'})">Başlat ▶</button>
+        <button class="btn btn-orange" onclick="sendAction('sureKontrol', {durum:'durdu'})">Durdur ⏸</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-dark" onclick="sendAction('sureKontrol', {durum:'durdu', saniye:15})">15 Sn</button>
+        <button class="btn btn-dark" onclick="sendAction('sureKontrol', {durum:'durdu', saniye:30})">30 Sn</button>
+        <button class="btn btn-dark" onclick="sendAction('sureKontrol', {durum:'durdu', saniye:45})">45 Sn</button>
+        <button class="btn btn-dark" onclick="sendAction('sureKontrol', {durum:'durdu', saniye:60})">60 Sn</button>
+      </div>
+
+      <h3 style="margin-top:16px;">4. Joker Yönetimi</h3>
       <div class="btn-group">
         <button class="btn btn-gold" id="admJk50" onclick="sendAction('joker50')">%50 Yarı Yarıya</button>
         <button class="btn btn-gold" id="admJkSeyirci" onclick="sendAction('jokerSeyirci')">Seyirciye Sor</button>
@@ -216,20 +256,13 @@
         <button class="btn btn-dark" onclick="sendAction('popupKapat')">Sahne Bildirimini Kapat</button>
       </div>
 
-      <h3 style="margin-top:16px;">3. Kronometre Kontrolü</h3>
+      <h3 style="margin-top:16px;">5. Ses Efektleri (Sahne & Yerel Test)</h3>
       <div class="btn-group">
-        <button class="btn btn-green" onclick="sendAction('sureKontrol', {durum:'calisiyor'})">Süreyi Başlat</button>
-        <button class="btn btn-orange" onclick="sendAction('sureKontrol', {durum:'durdu'})">Duraklat</button>
-        <button class="btn btn-dark" onclick="sendAction('sureKontrol', {durum:'durdu', saniye:15})">15 Sn Kur</button>
-        <button class="btn btn-dark" onclick="sendAction('sureKontrol', {durum:'durdu', saniye:45})">45 Sn Kur</button>
-      </div>
-
-      <h3 style="margin-top:16px;">4. Manuel Ses Efektleri</h3>
-      <div class="btn-group">
-        <button class="btn btn-dark" onclick="sendAction('sesCal', {ses:'gerilim'})">Gerilim Efekti</button>
-        <button class="btn btn-dark" onclick="sendAction('sesCal', {ses:'kilitle'})">Son Kararınız mı?</button>
-        <button class="btn btn-dark" onclick="sendAction('sesCal', {ses:'dogru'})">Doğru Alkış</button>
-        <button class="btn btn-dark" onclick="sendAction('sesCal', {ses:'yanlis'})">Yanlış Gong</button>
+        <button class="btn btn-dark" onclick="triggerSoundBoth('gerilim')">Gerilim Efekti</button>
+        <button class="btn btn-dark" onclick="triggerSoundBoth('kilitle')">Son Kararınız mı?</button>
+        <button class="btn btn-dark" onclick="triggerSoundBoth('dogru')">Doğru Alkış</button>
+        <button class="btn btn-dark" onclick="triggerSoundBoth('yanlis')">Yanlış Gong</button>
+        <button class="btn btn-dark" onclick="triggerSoundBoth('joker')">Joker Sesi</button>
       </div>
     </div>
   </div>
@@ -242,7 +275,8 @@ let ADMIN_PASS = sessionStorage.getItem("milyoner_admin_pass") || "";
 let currentState = {};
 let odullerList = [];
 let yarismacilarList = [];
-let lastPlayedSoundId = "";
+let sorularList = [];
+let lastPlayedSoundId = null;
 let audioUnlocked = false;
 let localTimerValue = 0;
 let lastServerUpdate = 0;
@@ -251,49 +285,66 @@ let isActionBusy = false;
 
 const AudioEngine = {
   ctx: null,
-  init() {
-    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  async ensureCtx() {
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.ctx.state === "suspended") {
+      await this.ctx.resume();
+    }
   },
-  playTone(freq, type, duration, vol = 0.25, delay = 0) {
-    if (!audioUnlocked) return;
-    this.init();
+  async playTone(freq, type, duration, vol = 0.35, delay = 0) {
+    if (!audioUnlocked && !isAdmin) return;
+    await this.ensureCtx();
+    const now = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
     osc.connect(gain);
     gain.connect(this.ctx.destination);
-    osc.start(this.ctx.currentTime + delay);
-    osc.stop(this.ctx.currentTime + delay + duration);
+    osc.start(now);
+    osc.stop(now + duration);
   },
   trigger(name) {
+    if (!name) return;
     if (name.startsWith("yeni_soru") || name.startsWith("basla")) {
-      this.playTone(220, "sawtooth", 0.5, 0.2, 0);
-      this.playTone(330, "sawtooth", 0.7, 0.2, 0.2);
+      this.playTone(220, "sawtooth", 0.5, 0.3, 0);
+      this.playTone(330, "sawtooth", 0.7, 0.3, 0.2);
     } else if (name.startsWith("kilitle")) {
-      this.playTone(196, "triangle", 0.8, 0.3, 0);
-      this.playTone(293.66, "triangle", 1.0, 0.3, 0.15);
+      this.playTone(196, "triangle", 0.8, 0.4, 0);
+      this.playTone(293.66, "triangle", 1.1, 0.4, 0.15);
+      flashBody("flash-lock");
     } else if (name.startsWith("dogru")) {
-      this.playTone(523.25, "sine", 0.3, 0.3, 0);
-      this.playTone(659.25, "sine", 0.3, 0.3, 0.15);
-      this.playTone(783.99, "sine", 0.6, 0.35, 0.3);
+      this.playTone(523.25, "sine", 0.3, 0.4, 0);
+      this.playTone(659.25, "sine", 0.3, 0.4, 0.15);
+      this.playTone(783.99, "sine", 0.7, 0.45, 0.3);
+      flashBody("flash-correct");
     } else if (name.startsWith("sampiyon")) {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, "triangle", 0.7, 0.35, i * 0.18));
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, "triangle", 0.7, 0.45, i * 0.18));
+      flashBody("flash-correct");
     } else if (name.startsWith("yanlis")) {
-      this.playTone(146.83, "sawtooth", 0.9, 0.35, 0);
-      this.playTone(138.59, "sawtooth", 1.1, 0.35, 0.1);
+      this.playTone(146.83, "sawtooth", 0.9, 0.45, 0);
+      this.playTone(138.59, "sawtooth", 1.2, 0.45, 0.1);
+      flashBody("flash-wrong");
     } else if (name.startsWith("joker")) {
-      this.playTone(440, "sine", 0.25, 0.25, 0);
-      this.playTone(554.37, "sine", 0.4, 0.25, 0.12);
+      this.playTone(440, "sine", 0.25, 0.35, 0);
+      this.playTone(554.37, "sine", 0.45, 0.35, 0.12);
     } else if (name.startsWith("gerilim")) {
-      this.playTone(110, "sine", 1.2, 0.3, 0);
+      this.playTone(110, "sawtooth", 1.4, 0.35, 0);
+      this.playTone(116.54, "sine", 1.4, 0.35, 0.1);
     } else if (name.startsWith("tick")) {
-      this.playTone(880, "sine", 0.08, 0.15, 0);
+      this.playTone(880, "sine", 0.08, 0.2, 0);
     }
   }
 };
+
+function flashBody(cls) {
+  document.body.classList.add(cls);
+  setTimeout(() => document.body.classList.remove(cls), 1400);
+}
 
 window.onload = () => {
   if (isAdmin) {
@@ -310,9 +361,10 @@ window.onload = () => {
   }
 };
 
-function enableStageAudio() {
+async function enableStageAudio() {
   audioUnlocked = true;
-  AudioEngine.init();
+  await AudioEngine.ensureCtx();
+  AudioEngine.playTone(523.25, "sine", 0.2, 0.2, 0); // Onay sesi
   document.getElementById("audioStartModal").style.display = "none";
 }
 
@@ -341,23 +393,10 @@ function setSyncStatus(text, busy) {
   b.className = busy ? "sync-badge busy" : "sync-badge";
 }
 
-// Arayüzü anında güncelleyen Optimistic UI + Sunucu gönderimi
 async function sendAction(action, extra = {}) {
   if (isActionBusy) return;
   isActionBusy = true;
-  setSyncStatus("Gönderiliyor...", true);
-
-  // Anlık yerel önizleme (gecikme hissini sıfırlar)
-  if (action === "sikAc") {
-    currentState.gorunenSikSayisi = String(Math.min(4, Number(currentState.gorunenSikSayisi || 0) + 1));
-    renderAdmin();
-  } else if (action === "tumSiklariAc") {
-    currentState.gorunenSikSayisi = "4";
-    renderAdmin();
-  } else if (action === "sikKilitle") {
-    currentState.kilitliSik = extra.sik;
-    renderAdmin();
-  }
+  setSyncStatus("İşleniyor...", true);
 
   try {
     const res = await fetch(`${API_URL}?action=${action}`, {
@@ -366,10 +405,10 @@ async function sendAction(action, extra = {}) {
     }).then(r => r.json());
 
     if (!res.ok && res.error) alert(res.error);
-    const needFull = (action === "cevabiKontrolEt" || action === "yarismadanCekil");
+    const needFull = ["soruSec", "jokerDegistir", "sorulariSifirla", "cevabiKontrolEt", "yarismadanCekil"].includes(action);
     await fetchState(needFull);
   } catch (e) {
-    alert("Bağlantı hatası oluştu.");
+    alert("Sunucu bağlantı hatası.");
   } finally {
     isActionBusy = false;
     setSyncStatus("Senkronize", false);
@@ -379,14 +418,37 @@ async function sendAction(action, extra = {}) {
 function startContestant() {
   const id = document.getElementById("admContestantSelect").value;
   if (!id) return alert("Lütfen bir yarışmacı seçin.");
+  document.getElementById("admLevelSelect").value = "1";
+  filterQuestionsByLevel();
   sendAction("yarismaciSec", { yarismaciId: id });
 }
 
-function loadNextQuestion() {
-  const mevcut = Number(currentState.mevcutBasamak || 0);
-  const hedef = currentState.cevapDurumu === "hazir" ? 1 : mevcut + 1;
-  if (hedef > 12) return alert("12. soruya zaten ulaşıldı.");
-  sendAction("sonrakiSoru", { basamak: hedef });
+function sendSelectedQuestion() {
+  const basamak = Number(document.getElementById("admLevelSelect").value);
+  const soruId = document.getElementById("admQuestionSelect").value;
+  if (!soruId) return alert("Bu basamakta seçilecek soru yok!");
+  sendAction("soruSec", { basamak, soruId });
+}
+
+function sendRandomQuestion() {
+  const basamak = Number(document.getElementById("admLevelSelect").value);
+  sendAction("soruSec", { basamak, soruId: "" });
+}
+
+async function resetAllQuestions() {
+  if (!confirm("Sorular sekmesindeki tüm soruların durumu yeniden 'Bekliyor' yapılacak. Onaylıyor musunuz?")) return;
+  await sendAction("sorulariSifirla");
+}
+
+function setCustomTimer() {
+  const sec = Number(document.getElementById("customSecondsInput").value);
+  if (!sec || sec < 1) return alert("Geçerli bir saniye girin.");
+  sendAction("sureKontrol", { durum: "durdu", saniye: sec });
+}
+
+function triggerSoundBoth(sesAdi) {
+  AudioEngine.trigger(sesAdi); // Admin ekranında da test olarak çalar
+  sendAction("sesCal", { ses: sesAdi }); // Sahne ekranında çalar
 }
 
 function confirmWithdraw() {
@@ -395,14 +457,10 @@ function confirmWithdraw() {
   }
 }
 
-function fetchFullData() {
-  fetchState(true);
-}
-
 function startPolling() {
-  fetchState(true); // İlk açılışta ödülleri ve yarışmacıları çek
+  fetchState(true);
   setInterval(() => {
-    if (!isActionBusy) fetchState(false); // Sonraki turlarda sadece hafif durumu çek
+    if (!isActionBusy) fetchState(false);
   }, 1500);
   setInterval(tickLocalTimer, 1000);
 }
@@ -411,21 +469,26 @@ function tickLocalTimer() {
   if (isAdmin) return;
   const basamak = Number(currentState.mevcutBasamak || 0);
   const el = document.getElementById("stTimer");
-  if (basamak >= 8) {
+  if (basamak >= 8 && currentState.sureDurumu !== "calisiyor" && Number(currentState.sureSaniye || 0) === 0) {
     el.innerText = "∞";
     el.className = "timer-circle unlimited";
     return;
   }
   el.classList.remove("unlimited");
-  if (currentState.sureDurumu === "calisiyor" && localTimerValue > 0) {
-    localTimerValue--;
-    el.innerText = localTimerValue;
-    if (localTimerValue <= 5) {
-      el.classList.add("danger");
-      AudioEngine.trigger("tick");
-    } else {
-      el.classList.remove("danger");
+  if (currentState.sureDurumu === "calisiyor") {
+    el.classList.add("running");
+    if (localTimerValue > 0) {
+      localTimerValue--;
+      el.innerText = localTimerValue;
+      if (localTimerValue <= 5) {
+        el.classList.add("danger");
+        AudioEngine.trigger("tick");
+      } else {
+        el.classList.remove("danger");
+      }
     }
+  } else {
+    el.classList.remove("running");
   }
 }
 
@@ -439,13 +502,14 @@ async function fetchState(full = false) {
     currentState = data.state;
     if (data.oduller) odullerList = data.oduller;
     if (data.yarismacilar) yarismacilarList = data.yarismacilar;
+    if (data.sorular) sorularList = data.sorular;
 
     if (currentState.guncellemeZamani !== lastServerUpdate) {
       lastServerUpdate = currentState.guncellemeZamani;
       localTimerValue = Number(currentState.sureSaniye || 0);
     }
 
-    if (isAdmin) renderAdmin();
+    if (isAdmin) renderAdmin(full);
     else renderStage();
   } catch (e) {
   } finally {
@@ -457,9 +521,13 @@ function renderStage() {
   const s = currentState;
   const basamak = Number(s.mevcutBasamak || 0);
 
-  if (s.sonSes && s.sonSes !== lastPlayedSoundId) {
-    if (lastPlayedSoundId !== "") AudioEngine.trigger(s.sonSes);
-    lastPlayedSoundId = s.sonSes;
+  if (s.sonSes) {
+    if (lastPlayedSoundId === null) {
+      lastPlayedSoundId = s.sonSes; // İlk sayfa yüklemesinde eski sesi çalma
+    } else if (s.sonSes !== lastPlayedSoundId) {
+      AudioEngine.trigger(s.sonSes);
+      lastPlayedSoundId = s.sonSes;
+    }
   }
 
   document.getElementById("stContestant").innerHTML = s.aktifYarismaciAd
@@ -467,12 +535,12 @@ function renderStage() {
     : "Yarışmacı Bekleniyor...";
 
   const timerEl = document.getElementById("stTimer");
-  if (basamak >= 8) {
+  if (basamak >= 8 && s.sureDurumu !== "calisiyor" && Number(s.sureSaniye || 0) === 0) {
     timerEl.innerText = "∞";
     timerEl.className = "timer-circle unlimited";
   } else if (s.sureDurumu !== "calisiyor") {
     timerEl.innerText = s.sureSaniye || "--";
-    timerEl.classList.remove("danger", "unlimited");
+    timerEl.classList.remove("danger", "unlimited", "running");
   }
 
   document.getElementById("stQuestion").innerText = s.soruMetni || "Yarışma Başlamak Üzere...";
@@ -538,28 +606,53 @@ function setJokerClass(id, status) {
   if (status === "kilitli") el.classList.add("locked-joker");
 }
 
-function renderAdmin() {
+function filterQuestionsByLevel() {
+  const lvl = Number(document.getElementById("admLevelSelect").value);
+  const qSel = document.getElementById("admQuestionSelect");
+  const prevVal = qSel.value;
+  qSel.innerHTML = "";
+
+  const filtered = sorularList.filter(q => q.seviye === lvl);
+  if (filtered.length === 0) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.text = "Bu basamakta soru bulunamadı";
+    qSel.appendChild(opt);
+    return;
+  }
+
+  filtered.forEach(q => {
+    const opt = document.createElement("option");
+    opt.value = q.id;
+    const durumEtiketi = q.durum === "Soruldu" ? "[SORULDU] " : "";
+    opt.text = `${durumEtiketi}#${q.id} - ${q.soru.substring(0, 55)}${q.soru.length > 55 ? "..." : ""}`;
+    qSel.appendChild(opt);
+  });
+  if (prevVal && filtered.some(q => q.id === prevVal)) qSel.value = prevVal;
+}
+
+function renderAdmin(refreshLists = false) {
   const s = currentState;
   document.getElementById("admStatusText").innerText = s.aktifYarismaciAd
-    ? `Aktif: ${s.aktifYarismaciAd} (${s.aktifYarismaciSinif}) | Basamak: ${s.mevcutBasamak} | Açık Şık: ${s.gorunenSikSayisi || 0}/4`
+    ? `Yarışmacı: ${s.aktifYarismaciAd} (${s.aktifYarismaciSinif}) | Basamak: ${s.mevcutBasamak} | Süre: ${s.sureSaniye} sn (${s.sureDurumu})`
     : "Aktif Yarışmacı Yok";
 
-  const sel = document.getElementById("admContestantSelect");
-  const currentVal = sel.value;
-  sel.innerHTML = "";
-  yarismacilarList.forEach(y => {
-    const opt = document.createElement("option");
-    opt.value = y.id;
-    opt.text = `${y.id}. ${y.adSoyad} (${y.sinif}) - [${y.durum}]`;
-    sel.appendChild(opt);
-  });
-  if (currentVal) sel.value = currentVal;
+  if (refreshLists) {
+    const sel = document.getElementById("admContestantSelect");
+    const currentVal = sel.value;
+    sel.innerHTML = "";
+    yarismacilarList.forEach(y => {
+      const opt = document.createElement("option");
+      opt.value = y.id;
+      opt.text = `${y.id}. ${y.adSoyad} (${y.sinif}) - [${y.durum}]`;
+      sel.appendChild(opt);
+    });
+    if (currentVal) sel.value = currentVal;
+    filterQuestionsByLevel();
+  }
 
   const mevcut = Number(s.mevcutBasamak || 0);
-  const sonraki = s.cevapDurumu === "hazir" ? 1 : mevcut + 1;
-  document.getElementById("btnNextQ").innerText = sonraki <= 12 ? `${sonraki}. Soruyu Getir` : "Final Tamamlandı";
-
-  document.getElementById("admQTitle").innerText = mevcut > 0 ? `${mevcut}. Soru (ID: ${s.aktifSoruId})` : "Soru Bekleniyor";
+  document.getElementById("admQTitle").innerText = mevcut > 0 ? `${mevcut}. Basamak Sorusu (ID: ${s.aktifSoruId})` : "Soru Bekleniyor";
   document.getElementById("admQBody").innerText = s.soruMetni || "";
 
   const optContainer = document.getElementById("admOptionsList");
