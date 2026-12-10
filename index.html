@@ -22,8 +22,9 @@
   .modal-box { background: #0d163f; border: 2px solid var(--border-gold); padding: 30px; border-radius: 16px; width: 90%; max-width: 480px; text-align: center; box-shadow: 0 0 40px rgba(212,175,55,0.3); }
   .modal-box h2 { color: var(--border-gold); margin-bottom: 15px; }
   .modal-box input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #3a4a8a; background: #060b24; color: #fff; margin-bottom: 15px; font-size: 15px; }
-  .btn { padding: 11px 18px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 14px; }
+  .btn { padding: 11px 18px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.15s; font-size: 14px; }
   .btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  .btn:active { transform: scale(0.97); }
   .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
   .btn-gold { background: linear-gradient(135deg, #f1c40f, #b7950b); color: #000; }
   .btn-blue { background: #2980b9; color: #fff; }
@@ -57,7 +58,7 @@
   .question-box { background: linear-gradient(180deg, #101e5c 0%, #080f33 100%); border: 2px solid var(--border-gold); border-radius: 40px; padding: 26px 40px; text-align: center; font-size: 26px; font-weight: 600; line-height: 1.4; box-shadow: 0 0 25px rgba(46,91,255,0.35); min-height: 105px; display: flex; align-items: center; justify-content: center; }
   
   .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
-  .option-box { background: linear-gradient(180deg, #0d194d 0%, #060c29 100%); border: 2px solid var(--border-blue); border-radius: 35px; padding: 18px 28px; font-size: 22px; display: flex; align-items: center; gap: 14px; transition: all 0.25s; min-height: 70px; }
+  .option-box { background: linear-gradient(180deg, #0d194d 0%, #060c29 100%); border: 2px solid var(--border-blue); border-radius: 35px; padding: 18px 28px; font-size: 22px; display: flex; align-items: center; gap: 14px; transition: all 0.2s; min-height: 70px; }
   .option-letter { color: var(--border-gold); font-weight: 900; font-size: 24px; }
   .option-box.locked { background: linear-gradient(180deg, #e67e22, #b35c00); border-color: #fff; color: #fff; }
   .option-box.locked .option-letter { color: #fff; }
@@ -88,6 +89,9 @@
   .admin-preview { background: #060b24; padding: 14px; border-radius: 10px; border: 1px solid #243475; margin-bottom: 12px; }
   .admin-opt { padding: 8px 12px; margin-top: 6px; border-radius: 6px; background: #111c52; display: flex; justify-content: space-between; align-items: center; }
   .admin-opt.is-correct { border: 1px solid #2ecc71; background: rgba(46,204,113,0.15); }
+  .admin-opt.is-locked { border: 1px solid #e67e22; background: rgba(230,126,34,0.25); }
+  .sync-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #1e2a5e; color: #2ecc71; margin-left: 8px; }
+  .sync-badge.busy { color: #f39c12; }
 
   @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
   @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -101,7 +105,6 @@
 </head>
 <body>
 
-<!-- Ses Başlatma Modalı (Sahne Ekranı İçin) -->
 <div id="audioStartModal" class="modal-overlay" style="display:none;">
   <div class="modal-box">
     <h2>Sahne Ekranı Hazır</h2>
@@ -110,7 +113,6 @@
   </div>
 </div>
 
-<!-- Admin Şifre Modalı -->
 <div id="adminLoginModal" class="modal-overlay" style="display:none;">
   <div class="modal-box">
     <h2>Yönetici Girişi</h2>
@@ -164,10 +166,12 @@
 <div id="adminView">
   <div class="admin-top">
     <div>
-      <h2 style="color:#f1c40f;">Milyoner Yönetim Paneli</h2>
+      <h2 style="color:#f1c40f; display:inline;">Milyoner Yönetim Paneli</h2>
+      <span id="syncBadge" class="sync-badge">Hazır</span><br>
       <small id="admStatusText" style="color:#aaa;">Bağlanıyor...</small>
     </div>
     <div class="btn-group" style="margin:0;">
+      <button class="btn btn-dark" onclick="fetchFullData()">Tabloyu Yenile</button>
       <button class="btn btn-dark" onclick="window.open(location.pathname, '_blank')">Sahne Ekranını Aç</button>
     </div>
   </div>
@@ -237,10 +241,13 @@ const isAdmin = new URLSearchParams(window.location.search).has("admin");
 let ADMIN_PASS = sessionStorage.getItem("milyoner_admin_pass") || "";
 let currentState = {};
 let odullerList = [];
+let yarismacilarList = [];
 let lastPlayedSoundId = "";
 let audioUnlocked = false;
 let localTimerValue = 0;
 let lastServerUpdate = 0;
+let isFetching = false;
+let isActionBusy = false;
 
 const AudioEngine = {
   ctx: null,
@@ -327,15 +334,46 @@ async function loginAdmin() {
   }
 }
 
-async function sendAction(action, extra = {}) {
-  document.getElementById("admStatusText").innerText = "İşleniyor...";
-  const res = await fetch(`${API_URL}?action=${action}`, {
-    method: "POST",
-    body: JSON.stringify({ sifre: ADMIN_PASS, ...extra })
-  }).then(r => r.json());
+function setSyncStatus(text, busy) {
+  const b = document.getElementById("syncBadge");
+  if (!b) return;
+  b.innerText = text;
+  b.className = busy ? "sync-badge busy" : "sync-badge";
+}
 
-  if (!res.ok && res.error) alert(res.error);
-  await fetchState();
+// Arayüzü anında güncelleyen Optimistic UI + Sunucu gönderimi
+async function sendAction(action, extra = {}) {
+  if (isActionBusy) return;
+  isActionBusy = true;
+  setSyncStatus("Gönderiliyor...", true);
+
+  // Anlık yerel önizleme (gecikme hissini sıfırlar)
+  if (action === "sikAc") {
+    currentState.gorunenSikSayisi = String(Math.min(4, Number(currentState.gorunenSikSayisi || 0) + 1));
+    renderAdmin();
+  } else if (action === "tumSiklariAc") {
+    currentState.gorunenSikSayisi = "4";
+    renderAdmin();
+  } else if (action === "sikKilitle") {
+    currentState.kilitliSik = extra.sik;
+    renderAdmin();
+  }
+
+  try {
+    const res = await fetch(`${API_URL}?action=${action}`, {
+      method: "POST",
+      body: JSON.stringify({ sifre: ADMIN_PASS, ...extra })
+    }).then(r => r.json());
+
+    if (!res.ok && res.error) alert(res.error);
+    const needFull = (action === "cevabiKontrolEt" || action === "yarismadanCekil");
+    await fetchState(needFull);
+  } catch (e) {
+    alert("Bağlantı hatası oluştu.");
+  } finally {
+    isActionBusy = false;
+    setSyncStatus("Senkronize", false);
+  }
 }
 
 function startContestant() {
@@ -357,9 +395,15 @@ function confirmWithdraw() {
   }
 }
 
+function fetchFullData() {
+  fetchState(true);
+}
+
 function startPolling() {
-  fetchState();
-  setInterval(fetchState, 1200);
+  fetchState(true); // İlk açılışta ödülleri ve yarışmacıları çek
+  setInterval(() => {
+    if (!isActionBusy) fetchState(false); // Sonraki turlarda sadece hafif durumu çek
+  }, 1500);
   setInterval(tickLocalTimer, 1000);
 }
 
@@ -385,25 +429,32 @@ function tickLocalTimer() {
   }
 }
 
-async function fetchState() {
+async function fetchState(full = false) {
+  if (isFetching) return;
+  isFetching = true;
   try {
-    const data = await fetch(`${API_URL}?action=getState`).then(r => r.json());
+    const url = full ? `${API_URL}?action=getState&full=1` : `${API_URL}?action=getState`;
+    const data = await fetch(url).then(r => r.json());
     if (!data.ok) return;
     currentState = data.state;
-    odullerList = data.oduller || [];
+    if (data.oduller) odullerList = data.oduller;
+    if (data.yarismacilar) yarismacilarList = data.yarismacilar;
 
     if (currentState.guncellemeZamani !== lastServerUpdate) {
       lastServerUpdate = currentState.guncellemeZamani;
       localTimerValue = Number(currentState.sureSaniye || 0);
     }
 
-    if (isAdmin) renderAdmin(data);
-    else renderStage(data);
-  } catch (e) {}
+    if (isAdmin) renderAdmin();
+    else renderStage();
+  } catch (e) {
+  } finally {
+    isFetching = false;
+  }
 }
 
-function renderStage(data) {
-  const s = data.state;
+function renderStage() {
+  const s = currentState;
   const basamak = Number(s.mevcutBasamak || 0);
 
   if (s.sonSes && s.sonSes !== lastPlayedSoundId) {
@@ -469,7 +520,7 @@ function renderStage(data) {
 
   const ladderEl = document.getElementById("stLadder");
   ladderEl.innerHTML = "";
-  (data.oduller || []).forEach(item => {
+  odullerList.forEach(item => {
     const div = document.createElement("div");
     div.className = "ladder-item";
     if (item.barajDurumu !== "Normal") div.classList.add("milestone");
@@ -487,16 +538,16 @@ function setJokerClass(id, status) {
   if (status === "kilitli") el.classList.add("locked-joker");
 }
 
-function renderAdmin(data) {
-  const s = data.state;
+function renderAdmin() {
+  const s = currentState;
   document.getElementById("admStatusText").innerText = s.aktifYarismaciAd
-    ? `Aktif: ${s.aktifYarismaciAd} (${s.aktifYarismaciSinif}) | Basamak: ${s.mevcutBasamak}`
+    ? `Aktif: ${s.aktifYarismaciAd} (${s.aktifYarismaciSinif}) | Basamak: ${s.mevcutBasamak} | Açık Şık: ${s.gorunenSikSayisi || 0}/4`
     : "Aktif Yarışmacı Yok";
 
   const sel = document.getElementById("admContestantSelect");
   const currentVal = sel.value;
   sel.innerHTML = "";
-  (data.yarismacilar || []).forEach(y => {
+  yarismacilarList.forEach(y => {
     const opt = document.createElement("option");
     opt.value = y.id;
     opt.text = `${y.id}. ${y.adSoyad} (${y.sinif}) - [${y.durum}]`;
@@ -516,10 +567,11 @@ function renderAdmin(data) {
   ["A", "B", "C", "D"].forEach(h => {
     if (!s["sik" + h]) return;
     const isDogru = s.dogruCevap === h;
+    const isLocked = s.kilitliSik === h || s.ikinciKilitliSik === h;
     const row = document.createElement("div");
-    row.className = "admin-opt" + (isDogru ? " is-correct" : "");
+    row.className = "admin-opt" + (isDogru ? " is-correct" : "") + (isLocked ? " is-locked" : "");
     row.innerHTML = `
-      <span><b>${h}:</b> ${s["sik" + h]} ${isDogru ? "✔" : ""}</span>
+      <span><b>${h}:</b> ${s["sik" + h]} ${isDogru ? "✔" : ""} ${isLocked ? "(KİLİTLİ)" : ""}</span>
       <button class="btn btn-orange" style="padding:4px 10px; font-size:12px;" onclick="sendAction('sikKilitle', {sik:'${h}'})">Kilitle</button>
     `;
     optContainer.appendChild(row);
