@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kim Milyoner Olmak İster - Sahne & Yönetim</title>
+<style>
+  :root {
+    --bg-dark: #040717;
+    --bg-panel: #0b1336;
+    --border-gold: #d4af37;
+    --border-blue: #2e5bff;
+    --orange-lock: #e67e22;
+    --green-correct: #27ae60;
+    --red-wrong: #c0392b;
+    --text-main: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  body { background: radial-gradient(circle at center, #0e1a4a 0%, #030510 100%); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+
+  /* Kurulum Modalı */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+  .modal-box { background: #0d163f; border: 2px solid var(--border-gold); padding: 30px; border-radius: 16px; width: 90%; max-width: 480px; text-align: center; box-shadow: 0 0 40px rgba(212,175,55,0.3); }
+  .modal-box h2 { color: var(--border-gold); margin-bottom: 15px; }
+  .modal-box input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #3a4a8a; background: #060b24; color: #fff; margin-bottom: 15px; font-size: 15px; }
+  .btn { padding: 11px 18px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 14px; }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-gold { background: linear-gradient(135deg, #f1c40f, #b7950b); color: #000; }
+  .btn-blue { background: #2980b9; color: #fff; }
+  .btn-green { background: #27ae60; color: #fff; }
+  .btn-orange { background: #d35400; color: #fff; }
+  .btn-red { background: #c0392b; color: #fff; }
+  .btn-dark { background: #1e2a5e; color: #fff; border: 1px solid #3d52a0; }
+
+  /* SAHNE EKRANI */
+  #stageView { display: none; height: 100vh; grid-template-columns: 1fr 330px; padding: 20px; gap: 20px; }
+  .stage-main { display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+  
+  /* Üst Bar: Yarışmacı & Sayaç */
+  .stage-header { display: flex; justify-content: space-between; align-items: center; background: rgba(11,19,54,0.85); border: 2px solid var(--border-blue); border-radius: 50px; padding: 12px 28px; }
+  .contestant-badge { font-size: 20px; font-weight: 700; color: #f1c40f; }
+  .contestant-badge span { color: #fff; font-weight: 400; font-size: 16px; margin-left: 8px; }
+  
+  .timer-circle { width: 76px; height: 76px; border-radius: 50%; border: 4px solid var(--border-gold); background: #060b24; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; color: #fff; box-shadow: 0 0 20px rgba(212,175,55,0.4); }
+  .timer-circle.danger { border-color: #e74c3c; color: #e74c3c; animation: pulse 0.8s infinite; }
+  .timer-circle.unlimited { font-size: 24px; color: #2ecc71; border-color: #2ecc71; }
+
+  /* Merkez Logo / Popup Alanı */
+  .stage-center { flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; position: relative; }
+  .center-emblem { width: 220px; height: 220px; border-radius: 50%; border: 4px solid var(--border-gold); background: radial-gradient(circle, #182b7a 0%, #060b24 75%); display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 50px rgba(46,91,255,0.45); }
+  .center-emblem h1 { font-size: 22px; letter-spacing: 2px; color: var(--border-gold); text-transform: uppercase; }
+  .center-emblem p { font-size: 12px; color: #aab7ff; margin-top: 6px; }
+
+  .stage-popup { position: absolute; background: linear-gradient(135deg, #101d59, #060b24); border: 3px solid var(--border-gold); padding: 28px 45px; border-radius: 20px; box-shadow: 0 0 60px rgba(0,0,0,0.9); z-index: 50; animation: popIn 0.3s ease; }
+  .stage-popup h2 { font-size: 32px; color: #f1c40f; margin-bottom: 10px; }
+  .stage-popup p { font-size: 22px; color: #fff; }
+
+  /* Soru ve Şıklar */
+  .question-area { display: flex; flex-direction: column; gap: 16px; margin-bottom: 10px; }
+  .question-box { background: linear-gradient(180deg, #101e5c 0%, #080f33 100%); border: 2px solid var(--border-gold); border-radius: 40px; padding: 26px 40px; text-align: center; font-size: 26px; font-weight: 600; line-height: 1.4; box-shadow: 0 0 25px rgba(46,91,255,0.35); min-height: 105px; display: flex; align-items: center; justify-content: center; }
+  
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
+  .option-box { background: linear-gradient(180deg, #0d194d 0%, #060c29 100%); border: 2px solid var(--border-blue); border-radius: 35px; padding: 18px 28px; font-size: 22px; display: flex; align-items: center; gap: 14px; transition: all 0.25s; min-height: 70px; }
+  .option-letter { color: var(--border-gold); font-weight: 900; font-size: 24px; }
+  .option-box.locked { background: linear-gradient(180deg, #e67e22, #b35c00); border-color: #fff; color: #fff; }
+  .option-box.locked .option-letter { color: #fff; }
+  .option-box.correct { background: linear-gradient(180deg, #27ae60, #196f3d); border-color: #fff; animation: blinkGreen 0.5s 3; }
+  .option-box.wrong { background: linear-gradient(180deg, #c0392b, #78281f); border-color: #fff; }
+  .option-box.eliminated { opacity: 0.12; }
+
+  /* Sağ Panel: Jokerler ve Ödül Merdiveni */
+  .stage-sidebar { background: rgba(8,14,44,0.92); border: 2px solid var(--border-blue); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .jokers-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .joker-pill { border: 2px solid var(--border-gold); border-radius: 25px; padding: 10px 4px; text-align: center; font-weight: 800; font-size: 13px; background: #0f1c59; color: #f1c40f; position: relative; }
+  .joker-pill.used { opacity: 0.3; border-color: #555; color: #888; text-decoration: line-through; }
+  .joker-pill.locked-joker { opacity: 0.25; border-style: dashed; }
+
+  .ladder-list { display: flex; flex-direction: column-reverse; gap: 5px; flex: 1; justify-content: center; }
+  .ladder-item { display: flex; justify-content: space-between; padding: 7px 14px; border-radius: 8px; font-size: 15px; font-weight: 600; color: #d0d8ff; background: rgba(255,255,255,0.03); }
+  .ladder-item.milestone { color: #f1c40f; font-weight: 800; border: 1px solid rgba(241,196,15,0.35); background: rgba(241,196,15,0.08); }
+  .ladder-item.active { background: linear-gradient(90deg, #e67e22, #f39c12); color: #000; font-weight: 900; transform: scale(1.03); }
+  .ladder-item.passed { color: #2ecc71; }
+
+  /* ADMIN PANELİ */
+  #adminView { display: none; max-width: 1150px; margin: 0 auto; padding: 20px; }
+  .admin-top { display: flex; justify-content: space-between; align-items: center; background: #0d163f; padding: 15px 22px; border-radius: 12px; border: 1px solid var(--border-gold); margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+  .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card { background: #0d163f; border: 1px solid #2a3b85; border-radius: 12px; padding: 18px; }
+  .card h3 { color: var(--border-gold); margin-bottom: 12px; font-size: 16px; border-bottom: 1px solid #1f2d6b; padding-bottom: 8px; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  select { width: 100%; padding: 10px; border-radius: 8px; background: #060b24; color: #fff; border: 1px solid #3d52a0; margin-bottom: 10px; font-size: 14px; }
+  .admin-preview { background: #060b24; padding: 14px; border-radius: 10px; border: 1px solid #243475; margin-bottom: 12px; }
+  .admin-opt { padding: 8px 12px; margin-top: 6px; border-radius: 6px; background: #111c52; display: flex; justify-content: space-between; align-items: center; }
+  .admin-opt.is-correct { border: 1px solid #2ecc71; background: rgba(46,204,113,0.15); }
+
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes blinkGreen { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.5); } }
+
+  @media (max-width: 900px) {
+    #stageView { grid-template-columns: 1fr; height: auto; }
+    .admin-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- API URL Kurulum Modalı -->
+<div id="setupModal" class="modal-overlay" style="display:none;">
+  <div class="modal-box">
+    <h2>Bağlantı Ayarı</h2>
+    <p style="font-size:14px; color:#ccc; margin-bottom:15px;">Google Apps Script Web Uygulaması URL'sini yapıştırın:</p>
+    <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+    <button class="btn btn-gold" style="width:100%;" onclick="saveApiUrl()">Kaydet ve Başlat</button>
+  </div>
+</div>
+
+<!-- Ses Başlatma Modalı (Sahne Ekranı İçin) -->
+<div id="audioStartModal" class="modal-overlay" style="display:none;">
+  <div class="modal-box">
+    <h2>Sahne Ekranı Hazır</h2>
+    <p style="font-size:14px; color:#ccc; margin-bottom:18px;">Ses efektlerini ve canlı senkronizasyonu başlatmak için tıklayın.</p>
+    <button class="btn btn-gold" style="width:100%; font-size:16px;" onclick="enableStageAudio()">Sahneyi Başlat (Sesi Aç)</button>
+  </div>
+</div>
+
+<!-- Admin Şifre Modalı -->
+<div id="adminLoginModal" class="modal-overlay" style="display:none;">
+  <div class="modal-box">
+    <h2>Yönetici Girişi</h2>
+    <input type="password" id="adminPassInput" placeholder="Admin Şifresi">
+    <button class="btn btn-gold" style="width:100%;" onclick="loginAdmin()">Giriş Yap</button>
+  </div>
+</div>
+
+<!-- SAHNE EKRANI -->
+<div id="stageView">
+  <div class="stage-main">
+    <div class="stage-header">
+      <div class="contestant-badge" id="stContestant">Yarışmacı Bekleniyor...</div>
+      <div class="timer-circle" id="stTimer">--</div>
+    </div>
+
+    <div class="stage-center">
+      <div class="center-emblem">
+        <h1>MİLYONER</h1>
+        <p>Özel Eryetiş Reis Denizcilik Meslek Lisesi</p>
+      </div>
+      <div id="stPopup" class="stage-popup" style="display:none;">
+        <h2 id="stPopupTitle"></h2>
+        <p id="stPopupDesc"></p>
+      </div>
+    </div>
+
+    <div class="question-area">
+      <div class="question-box" id="stQuestion">Yarışma Başlamak Üzere...</div>
+      <div class="options-grid">
+        <div class="option-box" id="optA"><span class="option-letter">A:</span><span id="txtA"></span></div>
+        <div class="option-box" id="optB"><span class="option-letter">B:</span><span id="txtB"></span></div>
+        <div class="option-box" id="optC"><span class="option-letter">C:</span><span id="txtC"></span></div>
+        <div class="option-box" id="optD"><span class="option-letter">D:</span><span id="txtD"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage-sidebar">
+    <div class="jokers-bar">
+      <div class="joker-pill" id="jk50">%50</div>
+      <div class="joker-pill" id="jkSeyirci">SEYİRCİ</div>
+      <div class="joker-pill" id="jkDegistir">DEĞİŞTİR</div>
+      <div class="joker-pill" id="jkCift">2x CEVAP</div>
+    </div>
+    <div class="ladder-list" id="stLadder"></div>
+  </div>
+</div>
+
+<!-- ADMIN PANELİ -->
+<div id="adminView">
+  <div class="admin-top">
+    <div>
+      <h2 style="color:#f1c40f;">Milyoner Yönetim Paneli</h2>
+      <small id="admStatusText" style="color:#aaa;">Bağlanıyor...</small>
+    </div>
+    <div class="btn-group" style="margin:0;">
+      <button class="btn btn-dark" onclick="window.open(location.pathname, '_blank')">Sahne Ekranını Aç</button>
+      <button class="btn btn-red" onclick="resetApiUrl()">API Sıfırla</button>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    <!-- Sol Kolon: Yarışmacı & Soru Akışı -->
+    <div class="card">
+      <h3>1. Yarışmacı ve Soru Kontrolü</h3>
+      <select id="admContestantSelect"></select>
+      <div class="btn-group">
+        <button class="btn btn-gold" onclick="startContestant()">Seçili Yarışmacıyı Sahneye Al</button>
+      </div>
+
+      <hr style="border-color:#1f2d6b; margin:14px 0;">
+
+      <div class="btn-group">
+        <button class="btn btn-blue" id="btnNextQ" onclick="loadNextQuestion()">1. Soruyu Getir</button>
+        <button class="btn btn-dark" onclick="sendAction('sikAc')">Tek Şık Aç (+1)</button>
+        <button class="btn btn-dark" onclick="sendAction('tumSiklariAc')">Tüm Şıkları Aç</button>
+      </div>
+
+      <div class="admin-preview" id="admQuestionPreview">
+        <div style="font-weight:700; margin-bottom:8px; color:#f1c40f;" id="admQTitle">Aktif Soru Yok</div>
+        <div id="admQBody" style="font-size:14px; margin-bottom:8px;"></div>
+        <div id="admOptionsList"></div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-green" onclick="sendAction('cevabiKontrolEt')">Cevabı Açıkla (Doğru/Yanlış)</button>
+        <button class="btn btn-orange" onclick="confirmWithdraw()">Yarışmacıyı Çek (Ödülü Ver)</button>
+      </div>
+    </div>
+
+    <!-- Sağ Kolon: Jokerler, Sayaç & Sesler -->
+    <div class="card">
+      <h3>2. Joker Yönetimi</h3>
+      <div class="btn-group">
+        <button class="btn btn-gold" id="admJk50" onclick="sendAction('joker50')">%50 Yarı Yarıya</button>
+        <button class="btn btn-gold" id="admJkSeyirci" onclick="sendAction('jokerSeyirci')">Seyirciye Sor</button>
+        <button class="btn btn-gold" id="admJkDegistir" onclick="sendAction('jokerDegistir')">Soru Değiştir</button>
+        <button class="btn btn-gold" id="admJkCift" onclick="sendAction('jokerCift')">Çift Cevap Aktifleştir</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-dark" onclick="sendAction('popupKapat')">Sahne Bildirimini Kapat</button>
+      </div>
+
+      <h3 style="margin-top:16px;">3. Kronometre Kontrolü</h3>
+      <div class="btn-group">
+        <button class="btn btn-green" onclick="sendAction('sureKontrol', {durum:'calisiyor'})">Süreyi Başlat</button>
+        <button class="btn btn-orange" onclick="sendAction('sureKontrol', {durum:'durdu'})">Duraklat</button>
+        <button class="btn btn-dark" onclick="sendAction('sureKontrol', {durum:'durdu', saniye:15})">15 Sn Kur</button>
+        <button class="btn btn-dark" onclick="sendAction('sureKontrol', {durum:'durdu', saniye:45})">45 Sn Kur</button>
+      </div>
+
+      <h3 style="margin-top:16px;">4. Manuel Ses Efektleri</h3>
+      <div class="btn-group">
+        <button class="btn btn-dark" onclick="sendAction('sesCal', {ses:'gerilim'})">Gerilim Efekti</button>
+        <button class="btn btn-dark" onclick="sendAction('sesCal', {ses:'kilitle'})">Son Kararınız mı?</button>
+        <button class="btn btn-dark" onclick="sendAction('sesCal', {ses:'dogru'})">Doğru Alkış</button>
+        <button class="btn btn-dark" onclick="sendAction('sesCal', {ses:'yanlis'})">Yanlış Gong</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const isAdmin = new URLSearchParams(window.location.search).has("admin");
+let API_URL = localStorage.getItem("milyoner_api_url") || "";
+let ADMIN_PASS = sessionStorage.getItem("milyoner_admin_pass") || "";
+let currentState = {};
+let odullerList = [];
+let lastPlayedSoundId = "";
+let audioUnlocked = false;
+let localTimerValue = 0;
+let lastServerUpdate = 0;
+
+// Web Audio API Sentezleyici (Harici MP3 bozulsa bile sıfır gecikmeli klasik efektler üretir)
+const AudioEngine = {
+  ctx: null,
+  init() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  },
+  playTone(freq, type, duration, vol = 0.25, delay = 0) {
+    if (!audioUnlocked) return;
+    this.init();
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(this.ctx.currentTime + delay);
+    osc.stop(this.ctx.currentTime + delay + duration);
+  },
+  trigger(name) {
+    if (name.startsWith("yeni_soru") || name.startsWith("basla")) {
+      this.playTone(220, "sawtooth", 0.5, 0.2, 0);
+      this.playTone(330, "sawtooth", 0.7, 0.2, 0.2);
+    } else if (name.startsWith("kilitle")) {
+      this.playTone(196, "triangle", 0.8, 0.3, 0);
+      this.playTone(293.66, "triangle", 1.0, 0.3, 0.15);
+    } else if (name.startsWith("dogru")) {
+      this.playTone(523.25, "sine", 0.3, 0.3, 0);
+      this.playTone(659.25, "sine", 0.3, 0.3, 0.15);
+      this.playTone(783.99, "sine", 0.6, 0.35, 0.3);
+    } else if (name.startsWith("sampiyon")) {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, "triangle", 0.7, 0.35, i * 0.18));
+    } else if (name.startsWith("yanlis")) {
+      this.playTone(146.83, "sawtooth", 0.9, 0.35, 0);
+      this.playTone(138.59, "sawtooth", 1.1, 0.35, 0.1);
+    } else if (name.startsWith("joker")) {
+      this.playTone(440, "sine", 0.25, 0.25, 0);
+      this.playTone(554.37, "sine", 0.4, 0.25, 0.12);
+    } else if (name.startsWith("gerilim")) {
+      this.playTone(110, "sine", 1.2, 0.3, 0);
+    } else if (name.startsWith("tick")) {
+      this.playTone(880, "sine", 0.08, 0.15, 0);
+    }
+  }
+};
+
+window.onload = () => {
+  if (!API_URL) {
+    document.getElementById("setupModal").style.display = "flex";
+    return;
+  }
+  bootApp();
+};
+
+function saveApiUrl() {
+  const val = document.getElementById("apiUrlInput").value.trim();
+  if (!val.startsWith("http")) return alert("Geçerli bir Web App URL'si girin.");
+  localStorage.setItem("milyoner_api_url", val);
+  API_URL = val;
+  document.getElementById("setupModal").style.display = "none";
+  bootApp();
+}
+
+function resetApiUrl() {
+  localStorage.removeItem("milyoner_api_url");
+  location.reload();
+}
+
+function bootApp() {
+  if (isAdmin) {
+    if (!ADMIN_PASS) {
+      document.getElementById("adminLoginModal").style.display = "flex";
+    } else {
+      document.getElementById("adminView").style.display = "block";
+      startPolling();
+    }
+  } else {
+    document.getElementById("stageView").style.display = "grid";
+    document.getElementById("audioStartModal").style.display = "flex";
+    startPolling();
+  }
+}
+
+function enableStageAudio() {
+  audioUnlocked = true;
+  AudioEngine.init();
+  document.getElementById("audioStartModal").style.display = "none";
+}
+
+async function loginAdmin() {
+  const pass = document.getElementById("adminPassInput").value;
+  const res = await fetch(`${API_URL}?action=verifyAdmin`, {
+    method: "POST",
+    body: JSON.stringify({ sifre: pass })
+  }).then(r => r.json());
+
+  if (res.ok) {
+    ADMIN_PASS = pass;
+    sessionStorage.setItem("milyoner_admin_pass", pass);
+    document.getElementById("adminLoginModal").style.display = "none";
+    document.getElementById("adminView").style.display = "block";
+    startPolling();
+  } else {
+    alert("Hatalı şifre!");
+  }
+}
+
+async function sendAction(action, extra = {}) {
+  document.getElementById("admStatusText").innerText = "İşleniyor...";
+  const res = await fetch(`${API_URL}?action=${action}`, {
+    method: "POST",
+    body: JSON.stringify({ sifre: ADMIN_PASS, ...extra })
+  }).then(r => r.json());
+
+  if (!res.ok && res.error) alert(res.error);
+  await fetchState();
+}
+
+function startContestant() {
+  const id = document.getElementById("admContestantSelect").value;
+  if (!id) return alert("Lütfen bir yarışmacı seçin.");
+  sendAction("yarismaciSec", { yarismaciId: id });
+}
+
+function loadNextQuestion() {
+  const mevcut = Number(currentState.mevcutBasamak || 0);
+  const hedef = currentState.cevapDurumu === "hazir" ? 1 : mevcut + 1;
+  if (hedef > 12) return alert("12. soruya zaten ulaşıldı.");
+  sendAction("sonrakiSoru", { basamak: hedef });
+}
+
+function confirmWithdraw() {
+  if (confirm("Yarışmacıyı mevcut garantili ödülüyle çekmek istediğinize emin misiniz?")) {
+    sendAction("yarismadanCekil");
+  }
+}
+
+function startPolling() {
+  fetchState();
+  setInterval(fetchState, 1200);
+  setInterval(tickLocalTimer, 1000);
+}
+
+function tickLocalTimer() {
+  if (isAdmin) return;
+  const basamak = Number(currentState.mevcutBasamak || 0);
+  const el = document.getElementById("stTimer");
+  if (basamak >= 8) {
+    el.innerText = "∞";
+    el.className = "timer-circle unlimited";
+    return;
+  }
+  el.classList.remove("unlimited");
+  if (currentState.sureDurumu === "calisiyor" && localTimerValue > 0) {
+    localTimerValue--;
+    el.innerText = localTimerValue;
+    if (localTimerValue <= 5) {
+      el.classList.add("danger");
+      AudioEngine.trigger("tick");
+    } else {
+      el.classList.remove("danger");
+    }
+  }
+}
+
+async function fetchState() {
+  try {
+    const data = await fetch(`${API_URL}?action=getState`).then(r => r.json());
+    if (!data.ok) return;
+    currentState = data.state;
+    odullerList = data.oduller || [];
+
+    if (currentState.guncellemeZamani !== lastServerUpdate) {
+      lastServerUpdate = currentState.guncellemeZamani;
+      localTimerValue = Number(currentState.sureSaniye || 0);
+    }
+
+    if (isAdmin) renderAdmin(data);
+    else renderStage(data);
+  } catch (e) {}
+}
+
+function renderStage(data) {
+  const s = data.state;
+  const basamak = Number(s.mevcutBasamak || 0);
+
+  // Ses tetikleyici
+  if (s.sonSes && s.sonSes !== lastPlayedSoundId) {
+    if (lastPlayedSoundId !== "") AudioEngine.trigger(s.sonSes);
+    lastPlayedSoundId = s.sonSes;
+  }
+
+  // Yarışmacı bilgisi
+  document.getElementById("stContestant").innerHTML = s.aktifYarismaciAd
+    ? `${s.aktifYarismaciAd} <span>(${s.aktifYarismaciSinif})</span>`
+    : "Yarışmacı Bekleniyor...";
+
+  // Sayaç görünümü
+  const timerEl = document.getElementById("stTimer");
+  if (basamak >= 8) {
+    timerEl.innerText = "∞";
+    timerEl.className = "timer-circle unlimited";
+  } else if (s.sureDurumu !== "calisiyor") {
+    timerEl.innerText = s.sureSaniye || "--";
+    timerEl.classList.remove("danger", "unlimited");
+  }
+
+  // Soru ve Şıklar
+  document.getElementById("stQuestion").innerText = s.soruMetni || "Yarışma Başlamak Üzere...";
+  const gorunen = Number(s.gorunenSikSayisi || 0);
+  const elenenler = (s.elenenSiklar || "").split(",");
+  const siklar = ["A", "B", "C", "D"];
+
+  siklar.forEach((harf, idx) => {
+    const box = document.getElementById("opt" + harf);
+    const txt = document.getElementById("txt" + harf);
+    txt.innerText = idx < gorunen ? (s["sik" + harf] || "") : "";
+    box.className = "option-box";
+
+    if (elenenler.includes(harf)) box.classList.add("eliminated");
+    if (s.kilitliSik === harf || s.ikinciKilitliSik === harf) box.classList.add("locked");
+
+    if (s.cevapDurumu === "dogru" || s.cevapDurumu === "yanlis") {
+      if (s.dogruCevap === harf) box.classList.add("correct");
+      else if (s.kilitliSik === harf || s.ikinciKilitliSik === harf) box.classList.add("wrong");
+    }
+  });
+
+  // Jokerler
+  setJokerClass("jk50", s.joker50);
+  setJokerClass("jkSeyirci", s.jokerSeyirci);
+  setJokerClass("jkDegistir", s.jokerDegistir);
+  setJokerClass("jkCift", s.jokerCift);
+
+  // Popup
+  const popup = document.getElementById("stPopup");
+  if (s.aktifPopup) {
+    popup.style.display = "block";
+    if (s.aktifPopup === "seyirci") {
+      document.getElementById("stPopupTitle").innerText = "SEYİRCİYE SORMA JOKERİ";
+      document.getElementById("stPopupDesc").innerText = "Salondaki izleyiciler el kaldırarak oylamaya katılıyor!";
+    } else if (s.aktifPopup === "cift") {
+      document.getElementById("stPopupTitle").innerText = "ÇİFT CEVAP JOKERİ AKTİF";
+      document.getElementById("stPopupDesc").innerText = "Yarışmacının bu soruda iki tahmin hakkı var!";
+    } else if (s.aktifPopup.startsWith("sonuc_")) {
+      const odul = s.aktifPopup.replace("sonuc_", "");
+      document.getElementById("stPopupTitle").innerText = "YARIŞMA TAMAMLANDI";
+      document.getElementById("stPopupDesc").innerText = `Kazanılan Ödül: ${odul}`;
+    }
+  } else {
+    popup.style.display = "none";
+  }
+
+  // Sağ Ödül Merdiveni
+  const ladderEl = document.getElementById("stLadder");
+  ladderEl.innerHTML = "";
+  (data.oduller || []).forEach(item => {
+    const div = document.createElement("div");
+    div.className = "ladder-item";
+    if (item.barajDurumu !== "Normal") div.classList.add("milestone");
+    if (item.basamak === basamak) div.classList.add("active");
+    else if (item.basamak < basamak) div.classList.add("passed");
+    div.innerHTML = `<span>${item.basamak}</span><span>${item.odulAdi}</span>`;
+    ladderEl.appendChild(div);
+  });
+}
+
+function setJokerClass(id, status) {
+  const el = document.getElementById(id);
+  el.className = "joker-pill";
+  if (status === "kullanildi") el.classList.add("used");
+  if (status === "kilitli") el.classList.add("locked-joker");
+}
+
+function renderAdmin(data) {
+  const s = data.state;
+  document.getElementById("admStatusText").innerText = s.aktifYarismaciAd
+    ? `Aktif: ${s.aktifYarismaciAd} (${s.aktifYarismaciSinif}) | Basamak: ${s.mevcutBasamak}`
+    : "Aktif Yarışmacı Yok";
+
+  // Yarışmacı listesi (sadece değiştiyse güncelle)
+  const sel = document.getElementById("admContestantSelect");
+  if (sel.options.length === 0 && data.yarismacilar) {
+    data.yarismacilar.forEach(y => {
+      const opt = document.createElement("option");
+      opt.value = y.id;
+      opt.text = `${y.id}. ${y.adSoyad} (${y.sinif}) - [${y.durum}]`;
+      sel.appendChild(opt);
+    });
+  }
+
+  const mevcut = Number(s.mevcutBasamak || 0);
+  const sonraki = s.cevapDurumu === "hazir" ? 1 : mevcut + 1;
+  document.getElementById("btnNextQ").innerText = sonraki <= 12 ? `${sonraki}. Soruyu Getir` : "Final Tamamlandı";
+
+  document.getElementById("admQTitle").innerText = mevcut > 0 ? `${mevcut}. Soru (ID: ${s.aktifSoruId})` : "Soru Bekleniyor";
+  document.getElementById("admQBody").innerText = s.soruMetni || "";
+
+  const optContainer = document.getElementById("admOptionsList");
+  optContainer.innerHTML = "";
+  ["A", "B", "C", "D"].forEach(h => {
+    if (!s["sik" + h]) return;
+    const isDogru = s.dogruCevap === h;
+    const row = document.createElement("div");
+    row.className = "admin-opt" + (isDogru ? " is-correct" : "");
+    row.innerHTML = `
+      <span><b>${h}:</b> ${s["sik" + h]} ${isDogru ? "✔" : ""}</span>
+      <button class="btn btn-orange" style="padding:4px 10px; font-size:12px;" onclick="sendAction('sikKilitle', {sik:'${h}'})">Kilitle</button>
+    `;
+    optContainer.appendChild(row);
+  });
+
+  document.getElementById("admJk50").disabled = s.joker50 !== "aktif";
+  document.getElementById("admJkSeyirci").disabled = s.jokerSeyirci !== "aktif";
+  document.getElementById("admJkDegistir").disabled = s.jokerDegistir !== "aktif";
+  document.getElementById("admJkCift").disabled = s.jokerCift !== "aktif";
+}
+</script>
+</body>
+</html>
